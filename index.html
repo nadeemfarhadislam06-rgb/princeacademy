@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prince's Academy Coaching — Student, Faculty & Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[70] space-y-2 pointer-events-none"></div>
+
+    <!-- ================= AUTH & REGISTRATION SCREEN ================= -->
+    <div id="auth-screen" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div id="auth-logo-slot" class="inline-flex items-center justify-center"></div>
+                <h1 id="auth-brand-name" class="text-2xl font-black text-slate-900">Prince's Academy Coaching</h1>
+                <p id="auth-brand-tagline" class="text-xs text-slate-500">Malda, West Bengal • English & Bengali Majors/Minors • AEC • VAC</p>
+            </div>
+
+            <!-- Sign In / Register Switcher -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-lg bg-white text-indigo-900 shadow-sm">
+                    Sign In
+                </button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-lg text-slate-600 hover:text-slate-900">
+                    Register
+                </button>
+            </div>
+
+            <!-- Sign In Form (No Quick Demo Buttons) -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Roll ID, Email, or Admin ID</label>
+                    <input id="login-id" type="text" required placeholder="e.g. ENGMJ0001, teacher@princesacademy.com, or admin@princesacademy.com"
+                        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+                    <div class="relative">
+                        <input id="login-pass" type="password" required placeholder="••••••••"
+                            class="w-full p-3 pr-16 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                        <button type="button" onclick="togglePasswordVisibility('login-pass', this)"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600 hover:text-indigo-800 px-1.5 py-1">
+                            Show
+                        </button>
+                    </div>
+                </div>
+                <p id="login-error" class="text-xs text-red-600 font-medium hidden"></p>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md">
+                    Secure Portal Login
+                </button>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div class="flex items-center justify-between">
+                    <button type="button" onclick="switchAuthMode('login')" class="text-xs font-bold text-slate-500 hover:text-indigo-700">
+                        ← Back to Sign In
+                    </button>
+                    <span class="text-[11px] font-semibold text-slate-400">Pending Admin Verification</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                    <label class="flex items-center justify-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer bg-slate-50">
+                        <input type="radio" name="reg-role" value="student" checked onchange="switchRegisterRole()" />
+                        Student
+                    </label>
+                    <label class="flex items-center justify-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer bg-slate-50">
+                        <input type="radio" name="reg-role" value="teacher" onchange="switchRegisterRole()" />
+                        Teacher
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Full Name</label>
+                    <input id="reg-name" type="text" required placeholder="Enter full name"
+                        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <!-- Student Registration Fields -->
+                <div id="reg-student-fields" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Major / Course</label>
+                        <select id="reg-major" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="English Major">English Major (ENGMJ0001...)</option>
+                            <option value="English Minor">English Minor (ENGMN0001...)</option>
+                            <option value="Bengali Major">Bengali Major (BNGMJ0001...)</option>
+                            <option value="Bengali Minor">Bengali Minor (BNGMN0001...)</option>
+                            <option value="AEC">AEC (AEC0001...)</option>
+                            <option value="VAC">VAC (VAC0001...)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">WhatsApp Number (Optional)</label>
+                        <input id="reg-phone" type="tel" placeholder="e.g. 919876543210"
+                            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div class="text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        Auto Roll ID generated sequentially • Default Password: <span class="font-mono font-bold text-slate-900">welcome@123</span> • Requires Admin verification
+                    </div>
+                </div>
+
+                <!-- Teacher Registration Fields -->
+                <div id="reg-teacher-fields" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Faculty Email</label>
+                        <input id="reg-email" type="email" placeholder="faculty@princesacademy.com"
+                            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Create Password</label>
+                        <div class="relative">
+                            <input id="reg-password" type="password" minlength="6" placeholder="Minimum 6 characters"
+                                class="w-full p-3 pr-16 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <button type="button" onclick="togglePasswordVisibility('reg-password', this)"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600 hover:text-indigo-800 px-1.5 py-1">
+                                Show
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Faculty Access Code</label>
+                        <input id="reg-code" type="text" placeholder="PAC-FACULTY-2026"
+                            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div class="text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        Faculty registrations enter <span class="font-semibold text-slate-900">Pending Verification</span> until approved by Admin.
+                    </div>
+                </div>
+
+                <p id="reg-error" class="text-xs text-red-600 font-medium hidden"></p>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md">
+                    Submit Registration
+                </button>
+            </form>
+
+            <!-- Registration Receipt Card -->
+            <div id="reg-success-card" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold uppercase text-emerald-800">Registration Submitted</div>
+                <div id="reg-success-details" class="text-xs font-mono text-emerald-950 space-y-1"></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="copyRegisteredCreds()" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Copy Credentials</button>
+                    <a id="reg-whatsapp-link" href="#" target="_blank" rel="noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-white text-emerald-800 border border-emerald-300 text-xs font-bold hover:bg-emerald-100">Share on WhatsApp</a>
+                    <button type="button" onclick="useRegisteredForLogin()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Go to Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN PORTAL SCREEN ================= -->
+    <div id="portal-screen" class="hidden flex-1 flex flex-col">
+        <header class="bg-indigo-900 text-white sticky top-0 z-40 shadow">
+            <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="logout()" class="bg-indigo-800 hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                        ← Back
+                    </button>
+                    <div id="header-logo-slot"></div>
+                    <div>
+                        <div id="header-brand-name" class="font-bold text-base leading-tight">Prince's Academy Coaching</div>
+                        <div id="header-user-meta" class="text-xs text-indigo-200"></div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="header-edit-logo-btn" type="button" onclick="openLogoModal()" class="hidden text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 px-3 py-1.5 rounded-lg transition">
+                        Edit Logo
+                    </button>
+                    <button type="button" onclick="openPasswordModal()" class="text-xs font-semibold bg-indigo-700 hover:bg-indigo-600 px-3 py-1.5 rounded-lg transition">
+                        Edit Password
+                    </button>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono bg-indigo-950/70 px-3 py-1.5 rounded-lg text-amber-300">
+                        <span class="text-indigo-300 font-sans">Password:</span> ••••••••
+                    </span>
+                    <button type="button" onclick="logout()" class="text-xs font-semibold bg-red-500/20 hover:bg-red-500 border border-red-400/30 px-3 py-1.5 rounded-lg transition">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+            <!-- Navigation & Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-tab="materials" onclick="switchTab('materials')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm">Study Materials</button>
+                    <button type="button" data-tab="recorded" onclick="switchTab('recorded')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70">Recorded Classes</button>
+                    <button type="button" data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70">Live Meet</button>
+                    <button type="button" data-tab="tests" onclick="switchTab('tests')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70">Mock Tests</button>
+                    <button id="teacher-tab-btn" type="button" data-tab="teacher" onclick="switchTab('teacher')" class="tab-btn hidden px-4 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">Teacher Panel</button>
+                    <button id="admin-tab-btn" type="button" data-tab="admin" onclick="switchTab('admin')" class="tab-btn hidden px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-amber-300 border border-slate-800 hover:bg-slate-800">Admin Verification</button>
+                </div>
+
+                <select id="course-filter" onchange="renderActiveTab()" class="text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="ALL">All Curriculum Courses</option>
+                    <option value="English Major">English Major</option>
+                    <option value="English Minor">English Minor</option>
+                    <option value="Bengali Major">Bengali Major</option>
+                    <option value="Bengali Minor">Bengali Minor</option>
+                    <option value="AEC">AEC</option>
+                    <option value="VAC">VAC</option>
+                </select>
+            </div>
+
+            <!-- Content Panes -->
+            <section id="pane-materials" class="portal-pane grid grid-cols-1 md:grid-cols-3 gap-4"></section>
+            <section id="pane-recorded" class="portal-pane hidden grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+            <section id="pane-live" class="portal-pane hidden grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+            <section id="pane-tests" class="portal-pane hidden space-y-4"></section>
+
+            <!-- Admin Verification Panel -->
+            <section id="pane-admin" class="portal-pane hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Account Verification Queue</h3>
+                            <p class="text-xs text-slate-500">Approve or reject student and teacher registrations before they can access the portal.</p>
+                        </div>
+                        <span id="admin-pending-count" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">0 Pending</span>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-500 border-b">
+                                <th class="py-2 pr-4">Role</th>
+                                <th class="py-2 pr-4">Roll ID / Email</th>
+                                <th class="py-2 pr-4">Name</th>
+                                <th class="py-2 pr-4">Subject / Details</th>
+                                <th class="py-2 pr-4">Status</th>
+                                <th class="py-2">Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-verification-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Teacher Management Panel -->
+            <section id="pane-teacher" class="portal-pane hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Upload Study Material -->
+                    <form onsubmit="addMaterial(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-900">Upload Study Material (PDF / JPG / PNG)</h3>
+                        <select id="tm-course" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm">
+                            <option>English Major</option><option>English Minor</option>
+                            <option>Bengali Major</option><option>Bengali Minor</option>
+                            <option>AEC</option><option>VAC</option>
+                        </select>
+                        <input id="tm-title" required placeholder="Material title" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <input id="tm-file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="w-full p-2 bg-slate-50 border rounded-xl text-sm" />
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700">Publish Material</button>
+                    </form>
+
+                    <!-- Add Recorded Class -->
+                    <form onsubmit="addRecorded(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-900">Add Recorded Class</h3>
+                        <select id="tv-course" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm">
+                            <option>English Major</option><option>English Minor</option>
+                            <option>Bengali Major</option><option>Bengali Minor</option>
+                            <option>AEC</option><option>VAC</option>
+                        </select>
+                        <input id="tv-title" required placeholder="Lecture title" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <input id="tv-url" type="url" required placeholder="https://youtube.com/... or MP4 URL" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700">Publish Lecture</button>
+                    </form>
+
+                    <!-- Schedule Live Google Meet -->
+                    <form onsubmit="addLive(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-900">Schedule Live Google Meet</h3>
+                        <select id="tl-course" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm">
+                            <option>English Major</option><option>English Minor</option>
+                            <option>Bengali Major</option><option>Bengali Minor</option>
+                            <option>AEC</option><option>VAC</option>
+                        </select>
+                        <input id="tl-title" required placeholder="Session topic" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <input id="tl-link" type="url" required placeholder="https://meet.google.com/..." class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <input id="tl-time" type="datetime-local" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        <button type="submit" class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700">Broadcast Live Session</button>
+                    </form>
+
+                    <!-- Create Mock Test -->
+                    <form onsubmit="addMockTest(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-900">Publish Mock Test (JSON)</h3>
+                        <select id="tt-course" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm">
+                            <option>English Major</option><option>English Minor</option>
+                            <option>Bengali Major</option><option>Bengali Minor</option>
+                            <option>AEC</option><option>VAC</option>
+                        </select>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input id="tt-title" required placeholder="Test title" class="col-span-2 p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                            <input id="tt-duration" type="number" min="1" value="10" required placeholder="Min" class="p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                        </div>
+                        <textarea id="tt-json" rows="4" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono" placeholder='[{"q":"Question?","options":["A","B","C","D"],"answer":0}]'></textarea>
+                        <button type="submit" class="w-full bg-amber-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-amber-700">Publish Mock Test</button>
+                    </form>
+                </div>
+
+                <!-- Students Directory -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <h3 class="font-bold text-slate-900 mb-3">Students Directory</h3>
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-500 border-b">
+                                <th class="py-2 pr-4">Roll ID</th>
+                                <th class="py-2 pr-4">Name</th>
+                                <th class="py-2 pr-4">Major</th>
+                                <th class="py-2 pr-4">Status</th>
+                                <th class="py-2 pr-4">Password</th>
+                                <th class="py-2">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Mock Test Results -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <h3 class="font-bold text-slate-900 mb-3">Mock Test Submissions</h3>
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-500 border-b">
+                                <th class="py-2 pr-4">Roll ID</th>
+                                <th class="py-2 pr-4">Student</th>
+                                <th class="py-2 pr-4">Test</th>
+                                <th class="py-2 pr-4">Score</th>
+                                <th class="py-2">Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Commercial Footer -->
+        <footer class="bg-white border-t border-slate-200 mt-10">
+            <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+                <div>© 2026 Prince's Academy Coaching, Malda. All rights reserved.</div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="openLegalModal('privacy')" class="hover:text-indigo-600">Privacy Policy</button>
+                    <button type="button" onclick="openLegalModal('terms')" class="hover:text-indigo-600">Terms & Conditions</button>
+                    <button type="button" onclick="openLegalModal('refund')" class="hover:text-indigo-600">Refund Policy</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Timed Mock Test Modal -->
+    <div id="test-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div class="flex justify-between items-start border-b pb-3 gap-3">
+                <div>
+                    <span id="modal-test-course" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700"></span>
+                    <h3 id="modal-test-title" class="text-xl font-black text-slate-900 mt-1"></h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="modal-test-timer" class="font-mono text-sm font-bold px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">00:00</span>
+                    <button type="button" onclick="closeTestModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">×</button>
+                </div>
+            </div>
+            <div id="modal-test-body" class="space-y-4"></div>
+            <div id="modal-test-footer" class="flex justify-end gap-2 pt-2 border-t"></div>
+        </div>
+    </div>
+
+    <!-- Teacher-Only Logo Editor Modal -->
+    <div id="logo-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeLogoModal()" class="text-xs font-bold text-slate-500 hover:text-indigo-700 px-2 py-1 rounded-lg hover:bg-slate-100">← Back</button>
+                    <h3 class="font-black text-lg text-slate-900">Edit Institution Logo</h3>
+                </div>
+                <button type="button" onclick="closeLogoModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">×</button>
+            </div>
+            <form onsubmit="saveLogoBranding(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Institution Name</label>
+                    <input id="logo-brand-name" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tagline</label>
+                    <input id="logo-brand-tagline" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Badge Text (if no image)</label>
+                    <input id="logo-badge-text" maxlength="5" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-mono uppercase" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Upload Logo Image (PNG/JPG/SVG)</label>
+                    <input id="logo-file" type="file" accept=".png,.jpg,.jpeg,.svg,.webp" onchange="previewLogoFile(event)" class="w-full p-2 bg-slate-50 border rounded-xl text-sm" />
+                </div>
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border">
+                    <div id="logo-preview-slot"></div>
+                    <button type="button" onclick="clearLogoImageDraft()" class="text-xs font-bold text-red-600 hover:underline">Remove Image</button>
+                </div>
+                <div class="flex justify-between gap-2 pt-2">
+                    <button type="button" onclick="resetLogoBranding()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Reset Default</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Save Logo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Password Modal -->
+    <div id="password-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closePasswordModal()" class="text-xs font-bold text-slate-500 hover:text-indigo-700 px-2 py-1 rounded-lg hover:bg-slate-100">← Back</button>
+                    <h3 class="font-black text-lg text-slate-900">Change Password</h3>
+                </div>
+                <button type="button" onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">×</button>
+            </div>
+            <form onsubmit="handleChangePassword(event)" class="space-y-3">
+                <div class="relative">
+                    <input id="pw-current" type="password" required placeholder="Current password" class="w-full p-3 pr-16 bg-slate-50 border rounded-xl text-sm" />
+                    <button type="button" onclick="togglePasswordVisibility('pw-current', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600">Show</button>
+                </div>
+                <div class="relative">
+                    <input id="pw-new" type="password" minlength="6" required placeholder="New password (min 6 chars)" class="w-full p-3 pr-16 bg-slate-50 border rounded-xl text-sm" />
+                    <button type="button" onclick="togglePasswordVisibility('pw-new', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600">Show</button>
+                </div>
+                <div class="relative">
+                    <input id="pw-confirm" type="password" minlength="6" required placeholder="Confirm new password" class="w-full p-3 pr-16 bg-slate-50 border rounded-xl text-sm" />
+                    <button type="button" onclick="togglePasswordVisibility('pw-confirm', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600">Show</button>
+                </div>
+                <p id="pw-error" class="text-xs text-red-600 hidden"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">← Back</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Save Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Legal Policy Modal -->
+    <div id="legal-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="legal-title" class="font-black text-lg text-slate-900"></h3>
+                <button type="button" onclick="closeLegalModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">×</button>
+            </div>
+            <div id="legal-body" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeLegalModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAJOR_PREFIX = {
+            'English Major': 'ENGMJ',
+            'English Minor': 'ENGMN',
+            'Bengali Major': 'BNGMJ',
+            'Bengali Minor': 'BNGMN',
+            'AEC': 'AEC',
+            'VAC': 'VAC'
+        };
+        const FACULTY_CODE = 'PAC-FACULTY-2026';
+        const DEFAULT_BRANDING = {
+            name: "Prince's Academy Coaching",
+            tagline: "Malda, West Bengal • English & Bengali Majors/Minors • AEC • VAC",
+            badgeText: "PAC",
+            logoDataUrl: ""
+        };
+
+        let currentUser = null;
+        let activeTab = 'materials';
+        let activeTest = null;
+        let timerInterval = null;
+        let lastRegisteredCreds = null;
+        let logoDraftDataUrl = "";
+
+        const readStore = (k, fallback) => {
+            try {
+                const raw = localStorage.getItem(k);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        };
+        const writeStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-700 text-white',
+                error: 'bg-red-700 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${colors[type] || colors.info}`;
+            el.textContent = message;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function seedInitialData() {
+            if (!localStorage.getItem('pac_users_v2')) {
+                writeStore('pac_users_v2', {
+                    admins: [
+                        { email: 'admin@princesacademy.com', name: 'Chief Administrator', password: 'admin@change123', status: 'verified' }
+                    ],
+                    students: [
+                        { id: 'ENGMJ0001', name: 'Ananya Roy', major: 'English Major', phone: '', password: 'welcome@123', status: 'verified' }
+                    ],
+                    teachers: [
+                        { email: 'teacher@princesacademy.com', name: 'Prince Sir', password: 'teacher123', status: 'verified' }
+                    ],
+                    counters: { ENGMJ: 1, ENGMN: 0, BNGMJ: 0, BNGMN: 0, AEC: 0, VAC: 0 }
+                });
+            } else {
+                const existing = readStore('pac_users_v2', {});
+                if (!Array.isArray(existing.admins) || !existing.admins.length) {
+                    existing.admins = [{ email: 'admin@princesacademy.com', name: 'Chief Administrator', password: 'admin@change123', status: 'verified' }];
+                }
+                existing.students = (existing.students || []).map(s => ({ ...s, status: s.status || 'verified' }));
+                existing.teachers = (existing.teachers || []).map(t => ({ ...t, status: t.status || 'verified' }));
+                writeStore('pac_users_v2', existing);
+            }
+
+            if (!localStorage.getItem('pac_branding_v1')) {
+                writeStore('pac_branding_v1', DEFAULT_BRANDING);
+            }
+            if (!localStorage.getItem('pac_materials_v1')) {
+                writeStore('pac_materials_v1', [
+                    { id: 'm1', course: 'English Major', title: 'Romanticism & Wordsworth Notes', type: 'PDF', url: '#' },
+                    { id: 'm2', course: 'Bengali Major', title: 'Charyapada Summary Sheet', type: 'JPG', url: '#' }
+                ]);
+            }
+            if (!localStorage.getItem('pac_recorded_v1')) {
+                writeStore('pac_recorded_v1', [
+                    { id: 'r1', course: 'AEC', title: 'Academic Writing & Rhetoric — Lecture 1', url: 'https://www.youtube.com' }
+                ]);
+            }
+            if (!localStorage.getItem('pac_live_v1')) {
+                writeStore('pac_live_v1', [
+                    { id: 'l1', course: 'VAC', title: 'Ethics & Civic Values — Live Q&A', url: 'https://meet.google.com/new', scheduledAt: new Date(Date.now() + 3600000).toISOString() }
+                ]);
+            }
+            if (!localStorage.getItem('pac_tests_v1')) {
+                writeStore('pac_tests_v1', [
+                    {
+                        id: 't1',
+                        course: 'English Major',
+                        title: 'Victorian Literature Quick Quiz',
+                        durationMinutes: 5,
+                        questions: [
+                            { q: 'Who wrote "Great Expectations"?', options: ['Charles Dickens', 'Jane Austen', 'Thomas Hardy', 'George Eliot'], answer: 0 },
+                            { q: 'Which poet wrote "Ulysses"?', options: ['John Keats', 'Alfred, Lord Tennyson', 'W. B. Yeats', 'Robert Frost'], answer: 1 }
+                        ]
+                    }
+                ]);
+            }
+            if (!localStorage.getItem('pac_results_v1')) {
+                writeStore('pac_results_v1', []);
+            }
+        }
+
+        function getBranding() {
+            return { ...DEFAULT_BRANDING, ...readStore('pac_branding_v1', DEFAULT_BRANDING) };
+        }
+
+        function renderBrandLogo(branding, size = 'md') {
+            const boxClass = size === 'sm' ? 'w-9 h-9 rounded-xl text-xs' : 'w-14 h-14 rounded-2xl text-xl';
+            if (branding.logoDataUrl) {
+                return `<img src="${branding.logoDataUrl}" alt="${branding.name}" class="${boxClass} object-cover bg-white border border-indigo-200 shadow" />`;
+            }
+            return `<div class="${boxClass} bg-indigo-800 text-amber-300 font-black flex items-center justify-center shadow">${branding.badgeText || 'PAC'}</div>`;
+        }
+
+        function applyBrandingToUI(branding) {
+            document.getElementById('auth-logo-slot').innerHTML = renderBrandLogo(branding, 'md');
+            document.getElementById('auth-brand-name').textContent = branding.name;
+            document.getElementById('auth-brand-tagline').textContent = branding.tagline;
+            document.getElementById('header-logo-slot').innerHTML = renderBrandLogo(branding, 'sm');
+            document.getElementById('header-brand-name').textContent = branding.name;
+        }
+
+        /* ================= PERMISSION GUARDS ================= */
+        function requireTeacherRole() {
+            if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'admin')) {
+                showToast('Access denied: only teachers or admins can edit details.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function requireAdminRole() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('Access denied: only admins can verify accounts.', 'error');
+                if (activeTab === 'admin') activeTab = 'materials';
+                document.getElementById('pane-admin')?.classList.add('hidden');
+                document.getElementById('admin-tab-btn')?.classList.add('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        function requireTeacherPanelAccess() {
+            if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'admin')) {
+                showToast('Access denied: only teachers can access the Teacher Panel.', 'error');
+                if (activeTab === 'teacher') activeTab = 'materials';
+                document.getElementById('pane-teacher')?.classList.add('hidden');
+                document.getElementById('teacher-tab-btn')?.classList.add('hidden');
+                document.getElementById('header-edit-logo-btn')?.classList.add('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        function requireTeacherLogoEditAccess() {
+            if (!currentUser || (currentUser.role !== 'teacher' && currentUser.role !== 'admin')) {
+                showToast('Access denied: only teachers or admins can edit the institution logo.', 'error');
+                document.getElementById('header-edit-logo-btn')?.classList.add('hidden');
+                document.getElementById('logo-modal')?.classList.add('hidden');
+                return false;
+            }
+            return true;
+        }
+
+        function enforceRoleUI() {
+            const isAdmin = currentUser?.role === 'admin';
+            const isTeacherOrAdmin = currentUser?.role === 'teacher' || isAdmin;
+            document.getElementById('admin-tab-btn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('teacher-tab-btn').classList.toggle('hidden', !isTeacherOrAdmin);
+            document.getElementById('header-edit-logo-btn').classList.toggle('hidden', !isTeacherOrAdmin);
+            document.getElementById('pane-admin').classList.toggle('hidden', !isAdmin || activeTab !== 'admin');
+            document.getElementById('pane-teacher').classList.toggle('hidden', !isTeacherOrAdmin || activeTab !== 'teacher');
+            if (!isTeacherOrAdmin) {
+                document.getElementById('logo-modal')?.classList.add('hidden');
+            }
+            if (!isAdmin && activeTab === 'admin') {
+                activeTab = 'materials';
+                switchTab('materials');
+            }
+            if (!isTeacherOrAdmin && activeTab === 'teacher') {
+                activeTab = 'materials';
+                switchTab('materials');
+            }
+        }
+
+        /* ================= AUTH & REGISTRATION ================= */
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Hide' : 'Show';
+        }
+
+        function resetTogglesIn(container) {
+            if (!container) return;
+            container.querySelectorAll('input[type="text"][id*="pass"], input[type="text"][id*="password"], input[type="text"][id*="pw-"]').forEach(el => {
+                el.type = 'password';
+            });
+            container.querySelectorAll('button').forEach(btn => {
+                if (btn.textContent === 'Hide') btn.textContent = 'Show';
+            });
+        }
+
+        function switchAuthMode(mode) {
+            const isLogin = mode === 'login';
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            loginForm.classList.toggle('hidden', !isLogin);
+            regForm.classList.toggle('hidden', isLogin);
+            resetTogglesIn(loginForm);
+            resetTogglesIn(regForm);
+            document.getElementById('auth-tab-login').className = isLogin
+                ? 'py-2.5 rounded-lg bg-white text-indigo-900 shadow-sm'
+                : 'py-2.5 rounded-lg text-slate-600 hover:text-slate-900';
+            document.getElementById('auth-tab-register').className = !isLogin
+                ? 'py-2.5 rounded-lg bg-white text-indigo-900 shadow-sm'
+                : 'py-2.5 rounded-lg text-slate-600 hover:text-slate-900';
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('reg-error').classList.add('hidden');
+            if (isLogin) document.getElementById('reg-success-card').classList.add('hidden');
+        }
+
+        function switchRegisterRole() {
+            const role = document.querySelector('input[name="reg-role"]:checked').value;
+            const isStudent = role === 'student';
+            document.getElementById('reg-student-fields').classList.toggle('hidden', !isStudent);
+            document.getElementById('reg-teacher-fields').classList.toggle('hidden', isStudent);
+            document.getElementById('reg-email').required = !isStudent;
+            document.getElementById('reg-password').required = !isStudent;
+            document.getElementById('reg-code').required = !isStudent;
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const role = document.querySelector('input[name="reg-role"]:checked').value;
+            const name = document.getElementById('reg-name').value.trim();
+            const errEl = document.getElementById('reg-error');
+            errEl.classList.add('hidden');
+
+            const db = readStore('pac_users_v2', { admins: [], students: [], teachers: [], counters: {} });
+
+            if (role === 'student') {
+                const major = document.getElementById('reg-major').value;
+                const phone = document.getElementById('reg-phone').value.trim();
+                const prefix = MAJOR_PREFIX[major] || 'ENGMJ';
+                db.counters[prefix] = (db.counters[prefix] || 0) + 1;
+                const rollId = prefix + String(db.counters[prefix]).padStart(4, '0');
+                const password = 'welcome@123';
+
+                db.students.push({ id: rollId, name, major, phone, password, status: 'pending' });
+                writeStore('pac_users_v2', db);
+
+                lastRegisteredCreds = { id: rollId, password, role: 'student', name, major, phone };
+                document.getElementById('reg-success-details').innerHTML = `
+                    <div>Name: <strong>${name}</strong></div>
+                    <div>Roll ID: <strong>${rollId}</strong></div>
+                    <div>Password: <strong>${password}</strong></div>
+                    <div>Status: <strong>Pending Admin Verification</strong></div>
+                `;
+                const waBtn = document.getElementById('reg-whatsapp-link');
+                if (phone) {
+                    const cleanPhone = phone.replace(/\D/g, '');
+                    const text = encodeURIComponent(`Welcome to Prince's Academy Coaching! Your Roll ID is ${rollId} and Password is ${password}. Account is pending admin verification.`);
+                    waBtn.href = `https://wa.me/${cleanPhone}?text=${text}`;
+                    waBtn.classList.remove('hidden');
+                } else {
+                    waBtn.classList.add('hidden');
+                }
+                document.getElementById('reg-success-card').classList.remove('hidden');
+                e.target.reset();
+                switchRegisterRole();
+                showToast(`Registered ${rollId} (pending verification)`, 'info');
+                return;
+            }
+
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const code = document.getElementById('reg-code').value.trim();
+
+            if (code !== FACULTY_CODE) {
+                errEl.textContent = 'Invalid faculty access code.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if ((db.teachers || []).some(t => t.email.toLowerCase() === email)) {
+                errEl.textContent = 'A faculty account with this email already exists.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            db.teachers.push({ email, name, password, status: 'pending' });
+            writeStore('pac_users_v2', db);
+
+            lastRegisteredCreds = { id: email, password, role: 'teacher', name };
+            document.getElementById('reg-success-details').innerHTML = `
+                <div>Faculty: <strong>${name}</strong></div>
+                <div>Email: <strong>${email}</strong></div>
+                <div>Password: <strong>${password}</strong></div>
+                <div>Status: <strong>Pending Admin Verification</strong></div>
+            `;
+            document.getElementById('reg-whatsapp-link').classList.add('hidden');
+            document.getElementById('reg-success-card').classList.remove('hidden');
+            e.target.reset();
+            switchRegisterRole();
+            showToast('Teacher registration submitted for admin verification', 'info');
+        }
+
+        function copyRegisteredCreds() {
+            if (!lastRegisteredCreds) return;
+            const text = `ID: ${lastRegisteredCreds.id} | Password: ${lastRegisteredCreds.password}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Credentials copied', 'success');
+        }
+
+        function useRegisteredForLogin() {
+            if (!lastRegisteredCreds) return;
+            switchAuthMode('login');
+            document.getElementById('login-id').value = lastRegisteredCreds.id;
+            document.getElementById('login-pass').value = lastRegisteredCreds.password;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            const db = readStore('pac_users_v2', { admins: [], students: [], teachers: [] });
+            const admin = (db.admins || []).find(a => a.email.toLowerCase() === id.toLowerCase() && a.password === pass);
+            const teacher = (db.teachers || []).find(t => t.email.toLowerCase() === id.toLowerCase() && t.password === pass);
+            const student = (db.students || []).find(s => s.id.toUpperCase() === id.toUpperCase() && s.password === pass);
+
+            if (!admin && !teacher && !student) {
+                errEl.textContent = 'Invalid Roll ID / Email or Password.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const matchedAccount = admin || teacher || student;
+            if (matchedAccount.status && matchedAccount.status !== 'verified') {
+                errEl.textContent = `Account status is "${matchedAccount.status}". Please wait for Admin verification.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            currentUser = admin
+                ? { role: 'admin', key: admin.email, name: admin.name }
+                : teacher
+                    ? { role: 'teacher', key: teacher.email, name: teacher.name }
+                    : { role: 'student', key: student.id, name: student.name, major: student.major };
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('portal-screen').classList.remove('hidden');
+
+            const roleLabel = currentUser.role === 'admin'
+                ? `${currentUser.name} • Admin Verifier`
+                : currentUser.role === 'teacher'
+                    ? `${currentUser.name} • Teacher Admin`
+                    : `${currentUser.name} • ${currentUser.key} (${currentUser.major}) • Read-Only`;
+            document.getElementById('header-user-meta').textContent = roleLabel;
+            enforceRoleUI();
+
+            applyBrandingToUI(getBranding());
+            switchTab(currentUser.role === 'admin' ? 'admin' : 'materials');
+            showToast(`Welcome, ${currentUser.name}`, 'success');
+        }
+
+        function logout() {
+            clearInterval(timerInterval);
+            activeTest = null;
+            currentUser = null;
+            document.getElementById('portal-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+            resetTogglesIn(document.getElementById('login-form'));
+            switchAuthMode('login');
+        }
+
+        /* ================= NAVIGATION & RENDERING ================= */
+        function switchTab(tab) {
+            if (tab === 'admin' && !requireAdminRole()) {
+                tab = 'materials';
+            }
+            if (tab === 'teacher' && !requireTeacherPanelAccess()) {
+                tab = 'materials';
+            }
+            activeTab = tab;
+            document.querySelectorAll('.portal-pane').forEach(p => p.classList.add('hidden'));
+            const targetPane = document.getElementById(`pane-${tab}`);
+            if (targetPane) targetPane.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isAdminBtn = btn.dataset.tab === 'admin';
+                const isTeacherBtn = btn.dataset.tab === 'teacher';
+                if (isAdminBtn && currentUser?.role !== 'admin') {
+                    btn.classList.add('hidden');
+                    return;
+                }
+                if (isTeacherBtn && currentUser?.role !== 'teacher' && currentUser?.role !== 'admin') {
+                    btn.classList.add('hidden');
+                    return;
+                }
+                const active = btn.dataset.tab === tab;
+                if (isAdminBtn) {
+                    btn.className = active
+                        ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-amber-300 shadow-sm'
+                        : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-900 border border-slate-300 hover:bg-slate-200';
+                } else if (isTeacherBtn) {
+                    btn.className = active
+                        ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 shadow-sm'
+                        : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+                } else {
+                    btn.className = active
+                        ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+                        : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70';
+                }
+            });
+
+            renderActiveTab();
+        }
+
+        function filterCourse(items) {
+            const c = document.getElementById('course-filter').value;
+            return c === 'ALL' ? items : items.filter(i => i.course === c);
+        }
+
+        function renderActiveTab() {
+            if (activeTab === 'materials') renderMaterials();
+            if (activeTab === 'recorded') renderRecorded();
+            if (activeTab === 'live') renderLive();
+            if (activeTab === 'tests') renderTests();
+            if (activeTab === 'admin') {
+                if (!requireAdminRole()) {
+                    switchTab('materials');
+                    return;
+                }
+                renderAdminPanel();
+            }
+            if (activeTab === 'teacher') {
+                if (!requireTeacherPanelAccess()) {
+                    switchTab('materials');
+                    return;
+                }
+                renderTeacherPanel();
+            }
+        }
+
+        function renderMaterials() {
+            const items = filterCourse(readStore('pac_materials_v1', []));
+            const canManage = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
+            document.getElementById('pane-materials').innerHTML = items.length ? items.map(m => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold uppercase mb-2">
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${m.course}</span>
+                            <span class="px-2 py-0.5 rounded bg-red-50 text-red-600">${m.type}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900">${m.title}</h3>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <a href="${m.url}" target="_blank" rel="noreferrer" class="flex-1 text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-2 rounded-xl text-xs font-bold">Open ${m.type}</a>
+                        ${canManage ? `<button type="button" onclick="deleteItem('pac_materials_v1','${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100">Delete</button>` : ''}
+                    </div>
+                </div>
+            `).join('') : '<p class="text-sm text-slate-400">No study materials available.</p>';
+        }
+
+        function renderRecorded() {
+            const items = filterCourse(readStore('pac_recorded_v1', []));
+            const canManage = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
+            document.getElementById('pane-recorded').innerHTML = items.length ? items.map(r => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-50 text-purple-700">${r.course}</span>
+                        ${canManage ? `<button type="button" onclick="deleteItem('pac_recorded_v1','${r.id}')" class="text-xs font-bold text-red-600">Delete</button>` : ''}
+                    </div>
+                    <h3 class="font-bold text-slate-900">${r.title}</h3>
+                    <a href="${r.url}" target="_blank" rel="noreferrer" class="block text-center bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold">Watch Lecture</a>
+                </div>
+            `).join('') : '<p class="text-sm text-slate-400">No recorded classes available.</p>';
+        }
+
+        function renderLive() {
+            const items = filterCourse(readStore('pac_live_v1', []));
+            const canManage = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
+            document.getElementById('pane-live').innerHTML = items.length ? items.map(l => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-emerald-500 shadow-sm space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-700">${l.course}</span>
+                        ${canManage ? `<button type="button" onclick="deleteItem('pac_live_v1','${l.id}')" class="text-xs font-bold text-red-600">Delete</button>` : ''}
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900">${l.title}</h3>
+                    <p class="text-xs text-slate-500">${new Date(l.scheduledAt).toLocaleString()}</p>
+                    <a href="${l.url}" target="_blank" rel="noreferrer" class="mt-2 block text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold">Join Google Meet</a>
+                </div>
+            `).join('') : '<p class="text-sm text-slate-400">No live classes scheduled.</p>';
+        }
+
+        function renderTests() {
+            const items = filterCourse(readStore('pac_tests_v1', []));
+            const results = readStore('pac_results_v1', []);
+            const canManage = currentUser?.role === 'teacher' || currentUser?.role === 'admin';
+
+            document.getElementById('pane-tests').innerHTML = items.length ? items.map(t => {
+                const prev = currentUser?.role === 'student'
+                    ? results.find(r => r.testId === t.id && r.studentId === currentUser.key)
+                    : null;
+                return `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${t.course}</span>
+                            <h3 class="font-bold text-slate-900 mt-1">${t.title}</h3>
+                            <p class="text-xs text-slate-500">${(t.questions || []).length} Questions • ${t.durationMinutes} Mins${prev ? ` • Score: ${prev.score}/${prev.total}` : ''}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="startTest('${t.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold">${prev ? 'Review / Retry' : 'Attempt Test'}</button>
+                            ${canManage ? `<button type="button" onclick="deleteItem('pac_tests_v1','${t.id}')" class="bg-red-50 text-red-600 px-3 py-2 rounded-xl text-xs font-bold">Delete</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p class="text-sm text-slate-400">No mock tests available.</p>';
+        }
+
+        function renderAdminPanel() {
+            if (!requireAdminRole()) return;
+            enforceRoleUI();
+            const db = readStore('pac_users_v2', { admins: [], students: [], teachers: [] });
+            const rows = [
+                ...(db.teachers || []).map(t => ({
+                    role: 'teacher',
+                    identifier: t.email,
+                    name: t.name,
+                    detail: 'Faculty Account',
+                    status: t.status || 'verified'
+                })),
+                ...(db.students || []).map(s => ({
+                    role: 'student',
+                    identifier: s.id,
+                    name: s.name,
+                    detail: s.major + (s.phone ? ` • ${s.phone}` : ''),
+                    status: s.status || 'verified'
+                }))
+            ];
+
+            const pendingCount = rows.filter(r => r.status === 'pending').length;
+            document.getElementById('admin-pending-count').textContent = `${pendingCount} Pending`;
+
+            const badgeClass = status => status === 'verified'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : status === 'rejected'
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200';
+
+            document.getElementById('admin-verification-tbody').innerHTML = rows.length ? rows.map(r => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2.5 pr-4 uppercase text-xs font-bold text-slate-600">${r.role}</td>
+                    <td class="py-2.5 pr-4 font-mono font-bold text-indigo-700">${r.identifier}</td>
+                    <td class="py-2.5 pr-4 font-medium">${r.name}</td>
+                    <td class="py-2.5 pr-4 text-xs text-slate-600">${r.detail}</td>
+                    <td class="py-2.5 pr-4">
+                        <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full border ${badgeClass(r.status)}">${r.status}</span>
+                    </td>
+                    <td class="py-2.5 flex gap-2 text-xs font-semibold">
+                        <button type="button" onclick="setAccountVerification('${r.role}','${encodeURIComponent(r.identifier)}','verified')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white">Verify</button>
+                        <button type="button" onclick="setAccountVerification('${r.role}','${encodeURIComponent(r.identifier)}','rejected')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200">Reject</button>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="6" class="py-4 text-xs text-slate-400">No student or teacher accounts found.</td></tr>';
+        }
+
+        function setAccountVerification(role, encodedId, status) {
+            if (!requireAdminRole()) return;
+            const identifier = decodeURIComponent(encodedId);
+            const db = readStore('pac_users_v2', { admins: [], students: [], teachers: [] });
+
+            if (role === 'teacher') {
+                const target = (db.teachers || []).find(t => t.email.toLowerCase() === identifier.toLowerCase());
+                if (!target) return;
+                target.status = status;
+            } else if (role === 'student') {
+                const target = (db.students || []).find(s => s.id.toUpperCase() === identifier.toUpperCase());
+                if (!target) return;
+                target.status = status;
+            }
+
+            writeStore('pac_users_v2', db);
+            renderAdminPanel();
+            if (activeTab === 'teacher') renderTeacherPanel();
+            showToast(`Account ${identifier} marked as ${status}`, 'success');
+        }
+
+        function renderTeacherPanel() {
+            if (!requireTeacherPanelAccess()) return;
+            enforceRoleUI();
+            const db = readStore('pac_users_v2', { students: [] });
+            const results = readStore('pac_results_v1', []);
+
+            document.getElementById('students-tbody').innerHTML = (db.students || []).map(s => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2 pr-4 font-mono font-bold text-indigo-700">${s.id}</td>
+                    <td class="py-2 pr-4 font-medium">${s.name}</td>
+                    <td class="py-2 pr-4 text-xs">${s.major}</td>
+                    <td class="py-2 pr-4 text-xs font-bold uppercase ${s.status === 'verified' ? 'text-emerald-700' : s.status === 'rejected' ? 'text-red-700' : 'text-amber-700'}">${s.status || 'verified'}</td>
+                    <td class="py-2 pr-4 font-mono text-xs text-slate-500">••••••••</td>
+                    <td class="py-2">
+                        <button type="button" onclick="resetStudentPassword('${s.id}')" class="text-xs font-semibold text-amber-700 hover:underline">Reset to welcome@123</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('results-tbody').innerHTML = results.length ? results.map(r => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2 pr-4 font-mono font-bold text-indigo-700">${r.studentId}</td>
+                    <td class="py-2 pr-4">${r.studentName}</td>
+                    <td class="py-2 pr-4">${r.testTitle}</td>
+                    <td class="py-2 pr-4 font-mono font-bold">${r.score}/${r.total}</td>
+                    <td class="py-2 text-xs text-slate-500">${new Date(r.submittedAt).toLocaleString()}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" class="py-3 text-xs text-slate-400">No submissions yet.</td></tr>';
+        }
+
+        function resetStudentPassword(rollId) {
+            if (!requireTeacherRole()) return;
+            const db = readStore('pac_users_v2', { students: [] });
+            const target = (db.students || []).find(s => s.id === rollId);
+            if (!target) return;
+            target.password = 'welcome@123';
+            writeStore('pac_users_v2', db);
+            showToast(`Password for ${rollId} reset to welcome@123`, 'success');
+        }
+
+        /* ================= TEACHER CONTENT ACTIONS ================= */
+        function addMaterial(e) {
+            e.preventDefault();
+            if (!requireTeacherRole()) return;
+            const file = document.getElementById('tm-file').files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const list = readStore('pac_materials_v1', []);
+                list.unshift({
+                    id: 'm-' + Date.now(),
+                    course: document.getElementById('tm-course').value,
+                    title: document.getElementById('tm-title').value.trim(),
+                    type: file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'JPG',
+                    url: ev.target.result
+                });
+                writeStore('pac_materials_v1', list);
+                e.target.reset();
+                renderMaterials();
+                showToast('Study material published', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addRecorded(e) {
+            e.preventDefault();
+            if (!requireTeacherRole()) return;
+            const list = readStore('pac_recorded_v1', []);
+            list.unshift({
+                id: 'r-' + Date.now(),
+                course: document.getElementById('tv-course').value,
+                title: document.getElementById('tv-title').value.trim(),
+                url: document.getElementById('tv-url').value.trim()
+            });
+            writeStore('pac_recorded_v1', list);
+            e.target.reset();
+            renderRecorded();
+            showToast('Recorded lecture published', 'success');
+        }
+
+        function addLive(e) {
+            e.preventDefault();
+            if (!requireTeacherRole()) return;
+            const list = readStore('pac_live_v1', []);
+            list.unshift({
+                id: 'l-' + Date.now(),
+                course: document.getElementById('tl-course').value,
+                title: document.getElementById('tl-title').value.trim(),
+                url: document.getElementById('tl-link').value.trim(),
+                scheduledAt: new Date(document.getElementById('tl-time').value).toISOString()
+            });
+            writeStore('pac_live_v1', list);
+            e.target.reset();
+            renderLive();
+            showToast('Live Google Meet broadcasted', 'success');
+        }
+
+        function addMockTest(e) {
+            e.preventDefault();
+            if (!requireTeacherRole()) return;
+            let questions;
+            try {
+                questions = JSON.parse(document.getElementById('tt-json').value);
+                if (!Array.isArray(questions) || !questions.length) throw new Error();
+            } catch {
+                showToast('Invalid JSON questions array', 'error');
+                return;
+            }
+            const list = readStore('pac_tests_v1', []);
+            list.unshift({
+                id: 't-' + Date.now(),
+                course: document.getElementById('tt-course').value,
+                title: document.getElementById('tt-title').value.trim(),
+                durationMinutes: Number(document.getElementById('tt-duration').value) || 10,
+                questions
+            });
+            writeStore('pac_tests_v1', list);
+            e.target.reset();
+            renderTests();
+            showToast('Mock test published', 'success');
+        }
+
+        function deleteItem(storeKey, id) {
+            if (!requireTeacherRole()) return;
+            const list = readStore(storeKey, []).filter(x => x.id !== id);
+            writeStore(storeKey, list);
+            renderActiveTab();
+            showToast('Item removed', 'info');
+        }
+
+        /* ================= LOGO EDITOR (TEACHER / ADMIN ONLY) ================= */
+        function openLogoModal() {
+            if (!requireTeacherLogoEditAccess()) return;
+            const b = getBranding();
+            logoDraftDataUrl = b.logoDataUrl || '';
+            document.getElementById('logo-brand-name').value = b.name;
+            document.getElementById('logo-brand-tagline').value = b.tagline;
+            document.getElementById('logo-badge-text').value = b.badgeText || 'PAC';
+            document.getElementById('logo-file').value = '';
+            renderLogoPreview();
+            document.getElementById('logo-modal').classList.remove('hidden');
+        }
+
+        function closeLogoModal() {
+            document.getElementById('logo-modal').classList.add('hidden');
+        }
+
+        function previewLogoFile(e) {
+            if (!requireTeacherLogoEditAccess()) return;
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                logoDraftDataUrl = ev.target.result;
+                renderLogoPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearLogoImageDraft() {
+            if (!requireTeacherLogoEditAccess()) return;
+            logoDraftDataUrl = '';
+            document.getElementById('logo-file').value = '';
+            renderLogoPreview();
+        }
+
+        function renderLogoPreview() {
+            const badgeText = document.getElementById('logo-badge-text').value.trim().toUpperCase() || 'PAC';
+            document.getElementById('logo-preview-slot').innerHTML = renderBrandLogo({
+                name: document.getElementById('logo-brand-name').value || "Prince's Academy Coaching",
+                badgeText,
+                logoDataUrl: logoDraftDataUrl
+            }, 'md');
+        }
+
+        function saveLogoBranding(e) {
+            e.preventDefault();
+            if (!requireTeacherLogoEditAccess()) return;
+            const next = {
+                name: document.getElementById('logo-brand-name').value.trim(),
+                tagline: document.getElementById('logo-brand-tagline').value.trim(),
+                badgeText: document.getElementById('logo-badge-text').value.trim().toUpperCase() || 'PAC',
+                logoDataUrl: logoDraftDataUrl
+            };
+            writeStore('pac_branding_v1', next);
+            applyBrandingToUI(next);
+            closeLogoModal();
+            showToast('Institution logo updated', 'success');
+        }
+
+        function resetLogoBranding() {
+            if (!requireTeacherLogoEditAccess()) return;
+            writeStore('pac_branding_v1', DEFAULT_BRANDING);
+            applyBrandingToUI(DEFAULT_BRANDING);
+            closeLogoModal();
+            showToast('Logo reset to default', 'info');
+        }
+
+        /* ================= MOCK TEST RUNNER ================= */
+        function startTest(testId) {
+            const test = readStore('pac_tests_v1', []).find(t => t.id === testId);
+            if (!test) return;
+            activeTest = test;
+            let remaining = (test.durationMinutes || 10) * 60;
+
+            document.getElementById('modal-test-course').textContent = test.course;
+            document.getElementById('modal-test-title').textContent = test.title;
+            document.getElementById('modal-test-body').innerHTML = (test.questions || []).map((q, i) => `
+                <div class="p-4 bg-slate-50 rounded-2xl space-y-2">
+                    <p class="font-semibold text-sm">${i + 1}. ${q.q}</p>
+                    ${(q.options || []).map((opt, oIdx) => `
+                        <label class="flex items-center gap-2 text-sm cursor-pointer">
+                            <input type="radio" name="q-${i}" value="${oIdx}" class="accent-indigo-600" />
+                            <span>${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `).join('');
+            document.getElementById('modal-test-footer').innerHTML = `
+                <button type="button" onclick="closeTestModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button type="button" onclick="submitTest()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Submit Test</button>
+            `;
+            document.getElementById('test-modal').classList.remove('hidden');
+
+            clearInterval(timerInterval);
+            const updateTimer = () => {
+                const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+                const s = String(remaining % 60).padStart(2, '0');
+                document.getElementById('modal-test-timer').textContent = `${m}:${s}`;
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+                remaining--;
+            };
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function submitTest() {
+            if (!activeTest) return;
+            clearInterval(timerInterval);
+            const qs = activeTest.questions || [];
+            let score = 0;
+            const reviewHtml = qs.map((q, i) => {
+                const picked = document.querySelector(`input[name="q-${i}"]:checked`);
+                const chosen = picked ? Number(picked.value) : -1;
+                const correct = chosen === Number(q.answer);
+                if (correct) score++;
+                return `
+                    <div class="p-3 rounded-xl border ${correct ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} text-xs">
+                        <div class="font-bold">${i + 1}. ${q.q}</div>
+                        <div class="mt-1">Your answer: <strong>${chosen >= 0 ? q.options[chosen] : 'Unanswered'}</strong> • Correct: <strong>${q.options[q.answer]}</strong></div>
+                    </div>
+                `;
+            }).join('');
+
+            if (currentUser?.role === 'student') {
+                const results = readStore('pac_results_v1', []);
+                const existingIdx = results.findIndex(r => r.testId === activeTest.id && r.studentId === currentUser.key);
+                const record = {
+                    testId: activeTest.id,
+                    testTitle: activeTest.title,
+                    studentId: currentUser.key,
+                    studentName: currentUser.name,
+                    score,
+                    total: qs.length,
+                    submittedAt: new Date().toISOString()
+                };
+                if (existingIdx >= 0) results[existingIdx] = record;
+                else results.unshift(record);
+                writeStore('pac_results_v1', results);
+            }
+
+            document.getElementById('modal-test-body').innerHTML = `
+                <div class="text-center py-4">
+                    <div class="text-4xl font-black text-indigo-700">${score} / ${qs.length}</div>
+                    <p class="text-xs text-slate-500 mt-1">Review your answers below.</p>
+                </div>
+                <div class="space-y-2">${reviewHtml}</div>
+            `;
+            document.getElementById('modal-test-footer').innerHTML = `
+                <button type="button" onclick="closeTestModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Done</button>
+            `;
+            renderTests();
+        }
+
+        function closeTestModal() {
+            clearInterval(timerInterval);
+            activeTest = null;
+            document.getElementById('test-modal').classList.add('hidden');
+        }
+
+        /* ================= PASSWORD EDIT & LEGAL MODALS ================= */
+        function openPasswordModal() {
+            const modal = document.getElementById('password-modal');
+            modal.querySelector('form').reset();
+            resetTogglesIn(modal);
+            document.getElementById('pw-error').classList.add('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const cur = document.getElementById('pw-current').value;
+            const next = document.getElementById('pw-new').value;
+            const conf = document.getElementById('pw-confirm').value;
+            const errEl = document.getElementById('pw-error');
+            errEl.classList.add('hidden');
+
+            if (next !== conf) {
+                errEl.textContent = 'New password and confirmation do not match.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const db = readStore('pac_users_v2', { admins: [], students: [], teachers: [] });
+            const account = currentUser.role === 'admin'
+                ? (db.admins || []).find(a => a.email === currentUser.key)
+                : currentUser.role === 'teacher'
+                    ? (db.teachers || []).find(t => t.email === currentUser.key)
+                    : (db.students || []).find(s => s.id === currentUser.key);
+
+            if (!account || account.password !== cur) {
+                errEl.textContent = 'Current password is incorrect.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            account.password = next;
+            writeStore('pac_users_v2', db);
+            closePasswordModal();
+            showToast('Password updated successfully', 'success');
+        }
+
+        function openLegalModal(type) {
+            const titleEl = document.getElementById('legal-title');
+            const bodyEl = document.getElementById('legal-body');
+            if (type === 'privacy') {
+                titleEl.textContent = 'Privacy Policy';
+                bodyEl.innerHTML = `<p>Prince's Academy Coaching uses student roll numbers, names, and course selections solely for academic portal access, study materials, live classes, and mock test tracking.</p>`;
+            } else if (type === 'terms') {
+                titleEl.textContent = 'Terms & Conditions';
+                bodyEl.innerHTML = `<p>Study materials, recorded lectures, and live Google Meet links are for enrolled students of Prince's Academy Coaching only. Redistribution is prohibited.</p>`;
+            } else {
+                titleEl.textContent = 'Refund & Enrollment Policy';
+                bodyEl.innerHTML = `<p>This portal does not process online checkout payments. Batch onboarding and verification are handled directly by the coaching administration.</p>`;
+            }
+            document.getElementById('legal-modal').classList.remove('hidden');
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            seedInitialData();
+            applyBrandingToUI(getBranding());
+            switchAuthMode('login');
+            switchRegisterRole();
+        });
+    </script>
+</body>
+</html>
